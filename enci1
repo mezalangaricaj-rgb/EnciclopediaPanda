@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explorador de Lenguajes de Programación - Jose Manuel Meza</title>
+    <style>
+        /* --- ESTILOS CSS --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #333;
+            transition: background-color 2s ease;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            color: #ffffff;
+            text-align: center;
+            padding-top: 50px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* --- CABECERA PERSONALIZADA --- */
+        .header-top {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 100;
+        }
+
+        .header-top .logo-cobaej img {
+            height: 60px; 
+            width: auto;
+        }
+
+        .header-top .student-name {
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        /* --- CONTENEDORES PRINCIPALES --- */
+        #main-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.85); 
+            border-radius: 15px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .language-button {
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .language-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .language-button img {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 10px;
+        }
+
+        .language-button p {
+            font-weight: bold;
+            margin: 0;
+            color: #555;
+        }
+
+        /* Contenedor de Información (Detail Screen) */
+        #info-container {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 40px;
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            display: none; 
+            position: relative;
+            z-index: 10;
+        }
+
+        #info-container h2 {
+            color: #007bff;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        
+        #info-container h3 {
+            color: #28a745;
+            margin-top: 25px;
+        }
+
+        #info-container p {
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+
+        /* Estilo para el bloque de código */
+        .code-example {
+            background-color: #272822; /* Fondo oscuro tipo editor de código */
+            color: #f8f8f2; /* Color de texto claro */
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            margin-top: 15px;
+            white-space: pre-wrap; /* Permite saltos de línea y wraps */
+        }
+
+        #back-button {
+            display: block;
+            width: 200px;
+            padding: 12px;
+            margin-top: 30px;
+            background-color: #dc3545; 
+            color: white;
+            text-align: center;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            font-size: 1.1em;
+        }
+
+        #back-button:hover {
+            background-color: #c82333;
+            transform: scale(1.02);
+        }
+
+        /* --- ANIMACIÓN DE CAÍDA DE LOGOS --- */
+        .bubble-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none; 
+            z-index: 1; 
+        }
+
+        .falling-logo {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            opacity: 0.6;
+            animation: fall-and-float linear infinite;
+        }
+
+        @keyframes fall-and-float {
+            0% {
+                transform: translateY(-100px) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(110vh) translateX(var(--x-end)) rotate(var(--r-end));
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-top">
+        <div class="logo-cobaej">
+            <img src="descarga.jpg" alt="Logo de COBAEJ"> 
+        </div>
+        <div class="student-name">
+            Jose Manuel Meza
+        </div>
+    </div>
+
+    <h1>🚀 Explorador de Tecnologías de Desarrollo</h1>
+
+    <div class="bubble-container" id="bubble-container">
+        </div>
+
+    <div id="main-container">
+        </div>
+
+    <div id="info-container">
+        <h2 id="info-title"></h2>
+        <div id="info-content"></div> <button id="back-button" onclick="showMainScreen()">← Regresar a Explorar</button>
+    </div>
+
+    <script>
+        // --- CÓDIGO JAVASCRIPT ---
+
+        // 1. Datos de los Lenguajes (con información expandida y ejemplos de código)
+        const languages = [
+            {
+                id: 'python',
+                name: 'Python',
+                logo: 'descarga (1).jpg',
+                fullDescription: `
+                    Python es un lenguaje de programación de alto nivel, interpretado y de propósito general. Es extremadamente popular debido a su sintaxis clara, legible y su curva de aprendizaje suave.
+                    <br><br>
+                    **Características clave:** Tipado dinámico, orientado a objetos, y una enorme colección de librerías para cualquier tarea (web, data science, IA). Es el lenguaje de facto para el Machine Learning.
+                `,
+                example: `print("¡Hola, mundo, desde Python!")\n\n# Bucle simple\nfor i in range(5):\n    print(i)`
+            },
+            {
+                id: 'php',
+                name: 'PHP',
+                logo: 'descarga (2).png',
+                fullDescription: `
+                    PHP (Hypertext Preprocessor) es un lenguaje de scripting del lado del servidor, diseñado para el desarrollo web. Es la columna vertebral de más del 75% de los sitios web, incluyendo grandes plataformas como WordPress, Facebook y Wikipedia.
+                    <br><br>
+                    **Características clave:** Se incrusta fácilmente en HTML, tiene una gran base de datos de frameworks (Laravel, Symfony) y es muy eficiente en la interacción con bases de datos.
+                `,
+                example: `<?php\n\necho "¡Hola, mundo, desde PHP!";\n\n$nombre = "Jose Manuel";\necho "Mi nombre es $nombre";\n\n?>`
+            },
+            {
+                id: 'cpp',
+                name: 'C++',
+                logo: 'descarga (6).png',
+                fullDescription: `
+                    C++ es una extensión del lenguaje C que añade la funcionalidad de la Programación Orientada a Objetos (POO). Es conocido por su rendimiento, eficiencia y capacidad para manipular la memoria y el hardware directamente.
+                    <br><br>
+                    **Características clave:** Es un lenguaje compilado, de alto rendimiento y se utiliza para crear sistemas operativos, motores de videojuegos (Unreal Engine), software de infraestructura y aplicaciones en tiempo real.
+                `,
+                example: `#include <iostream>\n\nint main() {\n    std::cout << "¡Hola, mundo, desde C++!" << std::endl;\n    return 0;\n}`
+            },
+            {
+                id: 'ruby',
+                name: 'Ruby',
+                logo: 'descarga (2).jpg',
+                fullDescription: `
+                    Ruby es un lenguaje de programación dinámico, de código abierto, con énfasis en la simplicidad y la productividad. Sigue el "Principio de la menor sorpresa" (Principle of Least Astonishment), buscando la elegancia y la facilidad de lectura.
+                    <br><br>
+                    **Características clave:** Es famoso por el framework web Ruby on Rails (RoR), que ofrece una estructura rápida para el desarrollo de aplicaciones complejas.
+                `,
+                example: `puts "¡Hola, mundo, desde Ruby!"\n\n# Definición de un método\ndef saludar(nombre)\n    return "Hola, " + nombre\nend\n\nputs saludar("Ruby Dev")`
+            },
+            {
+                id: 'css',
+                name: 'CSS',
+                logo: 'descarga (4).png',
+                fullDescription: `
+                    CSS (Cascading Style Sheets) no es un lenguaje de programación, sino un lenguaje de hojas de estilo. Se utiliza para describir la presentación de un documento escrito en un lenguaje de marcado como HTML.
+                    <br><br>
+                    **Características clave:** Controla los colores, fuentes, diseño (layouts), animaciones y la adaptación a diferentes tamaños de pantalla (diseño responsivo). Es esencial para la parte visual del front-end.
+                `,
+                example: `body {\n    background-color: #f0f0f0;\n    font-family: Arial, sans-serif;\n}\n\nh1 {\n    color: blue;\n    text-align: center;\n}`
+            },
+            {
+                id: 'java',
+                name: 'Java',
+                logo: 'descarga.png',
+                fullDescription: `
+                    Java es un lenguaje de programación orientado a objetos, diseñado bajo el principio "Escribe una vez, ejecuta en cualquier lugar" (Write Once, Run Anywhere - WORA). Requiere de la Máquina Virtual de Java (JVM) para ejecutarse.
+                    <br><br>
+                    **Características clave:** Es robusto, seguro, y muy utilizado en aplicaciones empresariales, sistemas bancarios, desarrollo de Android y grandes sistemas de servidor (backend).
+                `,
+                example: `public class HolaMundo {\n    public static void main(String[] args) {\n        System.out.println("¡Hola, mundo, desde Java!");\n    }\n}`
+            },
+            {
+                id: 'c',
+                name: 'C',
+                logo: 'descarga (5).png',
+                fullDescription: `
+                    C es un lenguaje de programación estructurado, considerado el "padre" de muchos lenguajes modernos. Es de bajo nivel en el sentido de que permite una manipulación muy cercana al hardware, ofreciendo gran control sobre la memoria.
+                    <br><br>
+                    **Características clave:** Es extremadamente rápido y eficiente. Se usa para escribir sistemas operativos (como Linux), compiladores y microcontroladores.
+                `,
+                example: `#include <stdio.h>\n\nint main() {\n    printf("¡Hola, mundo, desde C!\\n");\n    return 0;\n}`
+            },
+            {
+                id: 'html',
+                name: 'HTML',
+                logo: 'descarga (3).png',
+                fullDescription: `
+                    HTML (HyperText Markup Language) es el lenguaje de marcado fundamental para la World Wide Web. Define la estructura de las páginas web (títulos, párrafos, imágenes, enlaces) usando etiquetas.
+                    <br><br>
+                    **Características clave:** Es la base de cualquier sitio web. La versión actual, HTML5, introdujo nuevas etiquetas semánticas y soporte nativo para audio y video.
+                `,
+                example: `<!DOCTYPE html>\n<html>\n<head>\n    <title>Mi Página HTML</title>\n</head>\n<body>\n    <h1>Estructura básica</h1>\n    <p>Este es un párrafo de ejemplo.</p>\n</body>\n</html>`
+            },
+            {
+                id: 'js',
+                name: 'JavaScript (JS)',
+                logo: 'descarga (1).png',
+                fullDescription: `
+                    JavaScript es un lenguaje de programación de alto nivel que, junto con HTML y CSS, constituye la columna vertebral del desarrollo web. Originalmente era solo para el navegador (front-end), pero con Node.js, ahora domina el back-end.
+                    <br><br>
+                    **Características clave:** Permite la interactividad, manipulación del DOM (la estructura de la página) y el desarrollo de aplicaciones de una sola página (SPA) con frameworks como React y Vue.
+                `,
+                example: `console.log("¡Hola, mundo, desde JavaScript!");\n\n// Función para cambiar un elemento\ndocument.getElementById("titulo").textContent = "Cambiado por JS";`
+            },
+            {
+                id: 'csharp',
+                name: 'C#',
+                logo: 'descarga (7).png',
+                fullDescription: `
+                    C# (C Sharp) es un lenguaje de programación orientado a objetos desarrollado por Microsoft dentro del framework .NET. Combina la potencia de C++ con la facilidad de Java.
+                    <br><br>
+                    **Características clave:** Es el lenguaje principal para el ecosistema Windows, se usa para aplicaciones de escritorio, servicios web (ASP.NET) y es el lenguaje más popular para el desarrollo de videojuegos en el motor Unity.
+                `,
+                example: `using System;\n\npublic class Program\n{\n    public static void Main(string[] args)\n    {\n        Console.WriteLine("¡Hola, mundo, desde C#! ");\n    }\n}`
+            },
+            {
+                id: 'swift',
+                name: 'Swift',
+                logo: 'descarga (3).jpg',
+                fullDescription: `
+                    Swift es un lenguaje de programación multi-paradigma creado por Apple. Está diseñado para ser seguro, rápido y expresivo. Reemplazó a Objective-C como el lenguaje principal para desarrollar en la plataforma de Apple.
+                    <br><br>
+                    **Características clave:** Se enfoca en la seguridad del código, tiene una sintaxis limpia y es indispensable para desarrollar aplicaciones nativas para iOS, macOS, watchOS y tvOS.
+                `,
+                example: `print("¡Hola, mundo, desde Swift!")\n\n// Definición de una variable inmutable\nlet mensaje = "Desarrollo iOS"\nprint(mensaje)`
+            }
+        ];
+
+        // 2. Referencias a Elementos del DOM
+        const body = document.body;
+        const mainContainer = document.getElementById('main-container');
+        const infoContainer = document.getElementById('info-container');
+        const infoTitle = document.getElementById('info-title');
+        const infoContent = document.getElementById('info-content'); // Nuevo contenedor
+        const bubbleContainer = document.getElementById('bubble-container');
+
+        // 3. Función para mostrar la pantalla de detalles
+        function showDetails(languageId) {
+            const language = languages.find(lang => lang.id === languageId);
+            infoTitle.textContent = language.name;
+            
+            // Construye el contenido con la descripción y el ejemplo de código
+            infoContent.innerHTML = `
+                <p>${language.fullDescription}</p>
+                <h3>Ejemplo de Código:</h3>
+                <pre class="code-example">${language.example}</pre>
+            `;
+
+            mainContainer.style.display = 'none';
+            infoContainer.style.display = 'block';
+        }
+
+        // 4. Función para mostrar la pantalla principal (Botón Regresar)
+        function showMainScreen() {
+            infoContainer.style.display = 'none';
+            mainContainer.style.display = 'grid';
+        }
+
+        // 5. Generar los botones de lenguajes al cargar la página
+        function renderButtons() {
+            languages.forEach(lang => {
+                const button = document.createElement('div');
+                button.className = 'language-button';
+                button.setAttribute('onclick', `showDetails('${lang.id}')`);
+
+                button.innerHTML = `
+                    <img src="${lang.logo}" alt="Logo de ${lang.name}">
+                    <p>${lang.name}</p>
+                `;
+
+                mainContainer.appendChild(button);
+            });
+        }
+
+        // 6. ANIMACIÓN: Cambio de color de fondo
+        function changeBackgroundColor() {
+            const colors = ['#3498db', '#e74c3c', '#2ecc71', '#f1c40f', '#9b59b6', '#1abc9c'];
+            let colorIndex = 0;
+
+            setInterval(() => {
+                body.style.backgroundColor = colors[colorIndex];
+                colorIndex = (colorIndex + 1) % colors.length;
+            }, 5000); // Cambia cada 5 segundos
+        }
+
+        // 7. ANIMACIÓN: Logos cayendo
+        function createFallingLogo() {
+            const lang = languages[Math.floor(Math.random() * languages.length)];
+            const logo = document.createElement('img');
+            logo.src = lang.logo;
+            logo.alt = lang.name;
+            logo.className = 'falling-logo';
+
+            const size = Math.random() * 40 + 30; // 30px a 70px
+            const duration = Math.random() * 10 + 8; // 8s a 18s
+            const delay = Math.random() * 5; // Retraso de 0s a 5s
+
+            const startX = Math.random() * window.innerWidth;
+            const endX = startX + (Math.random() - 0.5) * 400; 
+            const rotationEnd = Math.random() * 720 - 360; 
+
+            logo.style.width = `${size}px`;
+            logo.style.height = `${size}px`;
+            logo.style.left = `${startX}px`;
+            logo.style.animationDuration = `${duration}s`;
+            logo.style.animationDelay = `${delay}s`;
+            logo.style.setProperty('--x-end', `${endX - startX}px`); 
+            logo.style.setProperty('--r-end', `${rotationEnd}deg`);
+
+            bubbleContainer.appendChild(logo);
+
+            setTimeout(() => {
+                logo.remove();
+            }, (duration + delay) * 1000);
+        }
+
+        function startFallingLogos() {
+            setInterval(createFallingLogo, 500); 
+        }
+
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', () => {
+            renderButtons();
+            changeBackgroundColor();
+            startFallingLogos();
+        });
+    </script>
+
+</body>
+</html>
